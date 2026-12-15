@@ -21,4 +21,6 @@ PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/fox_Galaxian.mk
 
 COMMON_LUNCH_CHOICES := \
+    fox_Galaxian-bp2a-eng \
+    fox_Galaxian-bp3a-eng \
     fox_Galaxian-ap2a-eng
