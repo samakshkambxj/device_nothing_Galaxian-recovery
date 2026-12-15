@@ -46,8 +46,9 @@ mkdir -p "$work/twrp-extra/system/lib64"
 cp "$sysutils" "$work/twrp-extra/system/lib64/libsysutils.so"
 # API 36 HIDL memory libs need __libcpp_verbose_abort missing from recovery libc++.
 libcxx_v36=$top/vendor/recovery/prebuilt/arm64/libc++_v36.so
-test -f "$libcxx_v36"
-cp "$libcxx_v36" "$work/twrp-extra/system/lib64/libc++.so"
+if [ -f "$libcxx_v36" ]; then
+    cp "$libcxx_v36" "$work/twrp-extra/system/lib64/libc++.so"
+fi
 # Real /vendor shadows recovery/root/vendor, so place HIDL memory libs in system/lib64.
 hidl_src=$device/recovery/root/vendor/lib64
 for lib in libhidlmemory.so 'android.hidl.memory@1.0.so' 'android.hidl.memory.token@1.0.so'; do

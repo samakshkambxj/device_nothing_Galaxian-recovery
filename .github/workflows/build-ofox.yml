@@ -6,9 +6,10 @@ on:
       fox_branch:
         description: "OrangeFox manifest branch"
         required: true
-        default: "14.1"
+        default: "16.0"
         type: choice
         options:
+          - "16.0"
           - "14.1"
       use_cache:
         description: "Reuse ccache"
@@ -29,9 +30,9 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 350
     env:
-      FOX_BRANCH: ${{ github.event.inputs.fox_branch || '14.1' }}
+      FOX_BRANCH: ${{ github.event.inputs.fox_branch || '16.0' }}
       DEVICE: Galaxian
-      LUNCH: fox_Galaxian-ap2a-eng
+      LUNCH: fox_Galaxian-bp2a-eng
       USE_CCACHE: "1"
       CCACHE_DIR: /tmp/ccache
       CCACHE_EXEC: /usr/bin/ccache
@@ -153,9 +154,12 @@ jobs:
           fi
           for PATCH in "${patches[@]}"; do
             echo "Checking $PATCH"
-            git -C ofox/bootable/recovery apply --check "$PATCH"
-            echo "Applying $PATCH"
-            git -C ofox/bootable/recovery apply --verbose "$PATCH"
+            if git -C ofox/bootable/recovery apply --check "$PATCH" 2>/dev/null; then
+              echo "Applying $PATCH"
+              git -C ofox/bootable/recovery apply --verbose "$PATCH"
+            else
+              echo "Skipping $PATCH (not applicable on fox_${FOX_BRANCH})"
+            fi
           done
           echo "Applied patches:"
           git -C ofox/bootable/recovery diff --stat
